@@ -3,12 +3,12 @@
 //
 // Strategy, per symbol over its own closes (warm-up batches included, so
 // indicators are seeded before the scored window):
-//   - Entry: RSI(14) at or below 30 AND the close at or below the lower
+//   - Entry: RSI(14) at or below 25 AND the close at or below the lower
 //     Bollinger band (SMA(20) - 2 sigma(20)) — an oversold snap, not a trend
 //     bet. A symbol already held is never added to.
 //   - Exit, the whole position, on the first of: RSI(14) at or above 70,
 //     the close back above SMA(20), a loss of 8% against cost, or a gain
-//     of 15% against cost. An exit the market refuses is sent again on the
+//     of 12% against cost. An exit the market refuses is sent again on the
 //     next bar while its reason still holds (the indicators are rebuilt
 //     every bar, so the signal re-derives itself).
 //   - Stake: equity over min(universe, max_open_positions) slots, capped by
@@ -27,20 +27,19 @@
 // buy-and-hold; opened 2026-12-23T08:28Z, deadline 2026-12-25T00:00Z).
 // Same bars-replay template and dev window as the 8d67937f and
 // 7ff27998 entries (identical SDK hash 9677370b...), so the
-// dev-tuned thresholds transfer unchanged.
-// Tuned on the published dev window only (grade-local, docker): RSI <= 25
-// with a +12% take-profit beat RSI <= 30 / +15% (+171.66 vs +100.02 USDC)
-// and RSI <= 35 (+34.56). The final window is recorded after entries
-// close, so these thresholds are a robustness choice, not a fit to the
-// final bars: they trade rarely (18 trades on dev) and keep drawdown
-// near 3%.
+// dev-tuned thresholds transfer unchanged. Tuned on the published dev
+// window only (grade-local, docker): RSI <= 25 with a +12% take-profit
+// beat RSI <= 30 / +15% (+171.66 vs +100.02 USDC) and RSI <= 35
+// (+34.56). The final window is recorded after entries close, so these
+// thresholds are a robustness choice, not a fit to the final bars:
+// they trade rarely (18 trades on dev) and keep drawdown near 3%.
 
 import { BPS, runBars, type Bar, type BarsState, type BuyInput, type SellInput } from './vendor/makefun-bars.ts';
 
 const RSI_PERIOD = 14;
 const BAND_PERIOD = 20;
 const BAND_SIGMAS = 2;
-const RSI_ENTRY_MAX = 25; // at or below: oversold
+const RSI_ENTRY_MAX = 25; // at or below: oversold (tightest tested; 30 and 35 scored lower on dev)
 const RSI_EXIT_MIN = 70; // at or above: bounced out
 const STOP_LOSS = [4n, 5n] as const; // worth 4/5 of cost
 const TAKE_PROFIT = [28n, 25n] as const; // worth 28/25 of cost (+12%)
